@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM — Aménagement Paysager & Embellissement</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep: #0d2818;
+    --green-dark: #1a4a2e;
+    --green-mid: #2d7a4f;
+    --green-light: #4db87a;
+    --green-pale: #a8e6c3;
+    --green-ghost: #e8f7ee;
+    --gold: #c8a84b;
+    --gold-light: #f0d080;
+    --cream: #faf8f2;
+    --white: #ffffff;
+    --text-dark: #0d1a12;
+    --text-muted: #4a6358;
+    --red-err: #c0392b;
+    --red-pale: #fdecea;
+    --correct-bg: #e6f9ee;
+    --correct-border: #2d7a4f;
+    --wrong-bg: #fdecea;
+    --wrong-border: #c0392b;
+    --reveal-bg: #e8f7ee;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--green-deep);
+    min-height: 100vh;
+    color: var(--text-dark);
+    overflow-x: hidden;
+  }
+
+  /* ── Background decoration ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(45,122,79,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 90% 80%, rgba(77,184,122,0.15) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* leaf decorations */
+  .leaf-decor {
+    position: fixed;
+    font-size: 120px;
+    opacity: 0.04;
+    pointer-events: none;
+    user-select: none;
+    color: var(--green-pale);
+    z-index: 0;
+  }
+  .leaf-decor.tl { top: -20px; left: -20px; transform: rotate(-30deg); }
+  .leaf-decor.br { bottom: -20px; right: -20px; transform: rotate(150deg); }
+
+  #app {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── HEADER ── */
+  .site-header {
+    background: rgba(13,40,24,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(168,230,195,0.15);
+    padding: 0 2rem;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--green-pale);
+    letter-spacing: 0.02em;
+  }
+  .logo span { color: var(--gold); }
+  .header-badge {
+    font-size: 11px;
+    color: var(--green-pale);
+    opacity: 0.6;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center;
+    padding: 4rem 2rem 3rem;
+    animation: fadeDown 0.7s ease both;
+  }
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-eyebrow {
+    display: inline-block;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(200,168,75,0.4);
+    padding: 5px 16px;
+    border-radius: 40px;
+    margin-bottom: 1.5rem;
+    background: rgba(200,168,75,0.06);
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--green-light);
+  }
+  .hero p {
+    font-size: 16px;
+    color: rgba(168,230,195,0.7);
+    max-width: 520px;
+    margin: 0 auto 0.5rem;
+    line-height: 1.7;
+  }
+  .creator-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 1.2rem;
+    font-size: 12px;
+    color: var(--gold);
+    background: rgba(200,168,75,0.08);
+    border: 1px solid rgba(200,168,75,0.25);
+    border-radius: 30px;
+    padding: 5px 14px;
+  }
+  .creator-tag svg { width: 14px; height: 14px; fill: var(--gold); }
+
+  /* ── MAIN CONTAINER ── */
+  .main {
+    flex: 1;
+    max-width: 860px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 0 1.5rem 4rem;
+  }
+
+  /* ── CATEGORY SELECTION ── */
+  #screen-cats { animation: fadeIn 0.5s ease both; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--green-pale);
+    opacity: 0.5;
+    margin-bottom: 1.2rem;
+    padding-left: 2px;
+  }
+
+  .cats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 16px;
+    margin-bottom: 2rem;
+  }
+  .cat-card {
+    background: rgba(26,74,46,0.45);
+    border: 1px solid rgba(77,184,122,0.2);
+    border-radius: 16px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .cat-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(77,184,122,0.08) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+  .cat-card:hover { border-color: rgba(77,184,122,0.6); transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+  .cat-card:hover::before { opacity: 1; }
+  .cat-card.selected {
+    border-color: var(--green-light);
+    background: rgba(45,122,79,0.5);
+    box-shadow: 0 0 0 3px rgba(77,184,122,0.2), 0 12px 32px rgba(0,0,0,0.3);
+  }
+  .cat-card.selected::before { opacity: 1; }
+  .cat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px;
+    font-weight: 900;
+    color: var(--green-light);
+    opacity: 0.25;
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    line-height: 1;
+  }
+  .cat-icon-wrap {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(77,184,122,0.15);
+    border: 1px solid rgba(77,184,122,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+    font-size: 22px;
+  }
+  .cat-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 4px;
+  }
+  .cat-range {
+    font-size: 12px;
+    color: var(--green-pale);
+    opacity: 0.6;
+    margin-bottom: 10px;
+  }
+  .cat-count {
+    font-size: 11px;
+    color: var(--green-light);
+    background: rgba(77,184,122,0.12);
+    border: 1px solid rgba(77,184,122,0.25);
+    border-radius: 20px;
+    padding: 2px 10px;
+    display: inline-block;
+  }
+
+  .start-btn {
+    width: 100%;
+    padding: 1rem 2rem;
+    background: linear-gradient(135deg, var(--green-mid), var(--green-dark));
+    border: 1px solid rgba(77,184,122,0.4);
+    border-radius: 14px;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    letter-spacing: 0.02em;
+  }
+  .start-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+    background: rgba(26,74,46,0.4);
+  }
+  .start-btn:not(:disabled):hover {
+    background: linear-gradient(135deg, var(--green-light), var(--green-mid));
+    box-shadow: 0 8px 24px rgba(45,122,79,0.4);
+    transform: translateY(-1px);
+  }
+
+  /* ── QUIZ SCREEN ── */
+  #screen-quiz { display: none; animation: fadeIn 0.4s ease both; }
+
+  .quiz-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .quiz-cat-label {
+    font-size: 12px;
+    color: var(--green-light);
+    background: rgba(77,184,122,0.12);
+    border: 1px solid rgba(77,184,122,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    letter-spacing: 0.05em;
+  }
+  .quiz-score-badge {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--gold);
+    background: rgba(200,168,75,0.1);
+    border: 1px solid rgba(200,168,75,0.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+  }
+
+  .progress-wrap {
+    position: relative;
+    margin-bottom: 1.8rem;
+  }
+  .progress-track {
+    height: 5px;
+    background: rgba(77,184,122,0.15);
+    border-radius: 5px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-mid), var(--green-light));
+    border-radius: 5px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+  }
+  .progress-text {
+    position: absolute;
+    right: 0;
+    top: -22px;
+    font-size: 12px;
+    color: var(--green-pale);
+    opacity: 0.5;
+  }
+
+  .question-card {
+    background: rgba(255,255,255,0.97);
+    border-radius: 20px;
+    padding: 2rem 2.2rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(45,122,79,0.12);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+  }
+  .q-number {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--green-mid);
+    font-weight: 600;
+    margin-bottom: 0.75rem;
+  }
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--green-deep);
+    line-height: 1.5;
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 1.2rem;
+  }
+  .opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 0.9rem 1.2rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(168,230,195,0.25);
+    border-radius: 12px;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    line-height: 1.5;
+  }
+  .opt-letter {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 6px;
+    background: rgba(77,184,122,0.15);
+    border: 1px solid rgba(77,184,122,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--green-pale);
+    margin-top: 1px;
+  }
+  .opt-btn:hover:not(:disabled) {
+    background: rgba(45,122,79,0.35);
+    border-color: rgba(77,184,122,0.5);
+    transform: translateX(4px);
+  }
+  .opt-btn:disabled { cursor: default; }
+  .opt-btn.correct { background: rgba(0,120,60,0.9); border-color: #2d7a4f; color: white; transform: none; }
+  .opt-btn.correct .opt-letter { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4); color: white; }
+  .opt-btn.wrong { background: rgba(192,57,43,0.85); border-color: #c0392b; color: white; transform: none; }
+  .opt-btn.wrong .opt-letter { background: rgba(255,255,255,0.2); border-color: rgba(255,255,255,0.4); color: white; }
+  .opt-btn.reveal { background: rgba(45,122,79,0.6); border-color: var(--green-light); color: white; }
+  .opt-btn.reveal .opt-letter { background: rgba(255,255,255,0.15); border-color: rgba(255,255,255,0.3); color: white; }
+
+  .feedback-box {
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    font-size: 13.5px;
+    line-height: 1.6;
+    display: none;
+    animation: fadeIn 0.3s ease both;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.ok { background: rgba(45,122,79,0.2); border: 1px solid rgba(77,184,122,0.5); color: var(--green-pale); }
+  .feedback-box.ko { background: rgba(192,57,43,0.18); border: 1px solid rgba(192,57,43,0.45); color: #f5b7b1; }
+  .feedback-box .page-ref {
+    margin-top: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--gold);
+    background: rgba(200,168,75,0.1);
+    border: 1px solid rgba(200,168,75,0.25);
+    border-radius: 8px;
+    padding: 6px 10px;
+    width: fit-content;
+  }
+
+  .quiz-nav {
+    display: flex;
+    gap: 10px;
+    margin-top: 1.5rem;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 0.85rem 1.5rem;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid;
+    display: none;
+  }
+  .nav-btn.primary {
+    background: linear-gradient(135deg, var(--green-mid), var(--green-dark));
+    border-color: rgba(77,184,122,0.4);
+    color: var(--white);
+  }
+  .nav-btn.primary:hover {
+    background: linear-gradient(135deg, var(--green-light), var(--green-mid));
+    box-shadow: 0 6px 20px rgba(45,122,79,0.4);
+  }
+  .nav-btn.gold-btn {
+    background: linear-gradient(135deg, var(--gold), #a07830);
+    border-color: rgba(200,168,75,0.4);
+    color: var(--white);
+  }
+  .nav-btn.gold-btn:hover { box-shadow: 0 6px 20px rgba(200,168,75,0.35); transform: translateY(-1px); }
+
+  /* ── RESULT SCREEN ── */
+  #screen-result { display: none; animation: fadeIn 0.5s ease both; }
+
+  .result-hero {
+    text-align: center;
+    padding: 2rem 0 1.5rem;
+  }
+  .result-ring {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    margin: 0 auto 1.5rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid var(--green-light);
+    background: rgba(45,122,79,0.15);
+    box-shadow: 0 0 0 8px rgba(77,184,122,0.08), 0 0 40px rgba(77,184,122,0.2);
+  }
+  .result-score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--green-light);
+    line-height: 1;
+  }
+  .result-score-denom {
+    font-size: 14px;
+    color: var(--green-pale);
+    opacity: 0.6;
+  }
+  .result-pct {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 0.5rem;
+  }
+  .result-msg {
+    font-size: 15px;
+    color: rgba(168,230,195,0.7);
+    margin-bottom: 2rem;
+  }
+  .result-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 2.5rem;
+  }
+  .result-btn {
+    padding: 0.8rem 1.8rem;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    border: 1px solid;
+  }
+  .result-btn.primary {
+    background: linear-gradient(135deg, var(--green-mid), var(--green-dark));
+    border-color: rgba(77,184,122,0.4);
+    color: var(--white);
+  }
+  .result-btn.primary:hover { background: linear-gradient(135deg, var(--green-light), var(--green-mid)); box-shadow: 0 6px 20px rgba(45,122,79,0.4); }
+  .result-btn.outline {
+    background: transparent;
+    border-color: rgba(168,230,195,0.3);
+    color: var(--green-pale);
+  }
+  .result-btn.outline:hover { background: rgba(77,184,122,0.1); border-color: rgba(77,184,122,0.5); }
+
+  .review-section { }
+  .review-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .review-item {
+    background: rgba(26,74,46,0.35);
+    border: 1px solid rgba(77,184,122,0.15);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-bottom: 10px;
+    border-left: 3px solid rgba(77,184,122,0.3);
+    transition: border-color 0.2s;
+  }
+  .review-item.ok { border-left-color: var(--green-light); }
+  .review-item.ko { border-left-color: var(--red-err); }
+  .review-q {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 6px;
+    line-height: 1.5;
+  }
+  .review-ans {
+    font-size: 12.5px;
+    color: rgba(168,230,195,0.65);
+    margin-bottom: 3px;
+  }
+  .review-correct { color: #7be0a0; }
+  .review-page {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--gold);
+    background: rgba(200,168,75,0.1);
+    border: 1px solid rgba(200,168,75,0.25);
+    border-radius: 6px;
+    padding: 3px 8px;
+  }
+
+  /* ── FOOTER ── */
+  .site-footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 11px;
+    color: rgba(168,230,195,0.3);
+    letter-spacing: 0.08em;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    .cats-grid { grid-template-columns: 1fr; }
+    .question-card { padding: 1.4rem; }
+    .q-text { font-size: 16px; }
+    .hero h1 { font-size: 1.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="leaf-decor tl">🌿</div>
+<div class="leaf-decor br">🌿</div>
+
+<div id="app">
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo">Paysage<span>Quiz</span></div>
+  <div class="header-badge">ICaV · UAC · Licence 1</div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">Cours 2026 · Dr Amontcha Yabi</div>
+  <h1>Aménagement <em>Paysager</em><br>& Embellissement</h1>
+  <p>Questions à choix multiples sur les 68 pages du cours. Chaque réponse indique la page de référence.</p>
+  <div class="creator-tag">
+    <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 1 0 5 5 5 5 0 0 0-5-5zm0 8a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm9 11v-1a7 7 0 0 0-14 0v1h2v-1a5 5 0 0 1 10 0v1z"/></svg>
+    Créé par SOVI Hélios
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- SCREEN: CATEGORIES -->
+  <div id="screen-cats">
+    <p class="section-label">Sélectionnez une catégorie</p>
+    <div class="cats-grid" id="cats-grid"></div>
+    <button class="start-btn" id="start-btn" disabled>Choisissez une catégorie pour commencer</button>
+  </div>
+
+  <!-- SCREEN: QUIZ -->
+  <div id="screen-quiz">
+    <div class="quiz-topbar">
+      <div class="quiz-cat-label" id="quiz-cat-label"></div>
+      <div class="quiz-score-badge" id="quiz-score-badge">Score : 0</div>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-text" id="progress-text"></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+    <div class="question-card">
+      <div class="q-number" id="q-number"></div>
+      <div class="q-text" id="q-text"></div>
+    </div>
+    <div class="options-list" id="options-list"></div>
+    <div class="feedback-box" id="feedback-box"></div>
+    <div class="quiz-nav">
+      <button class="nav-btn primary" id="next-btn" onclick="nextQuestion()">Question suivante →</button>
+      <button class="nav-btn gold-btn" id="finish-btn" onclick="showResults()">Voir mes résultats ★</button>
+    </div>
+  </div>
+
+  <!-- SCREEN: RESULTS -->
+  <div id="screen-result">
+    <div class="result-hero">
+      <div class="result-ring">
+        <div class="result-score-num" id="res-num"></div>
+        <div class="result-score-denom" id="res-denom"></div>
+      </div>
+      <div class="result-pct" id="res-pct"></div>
+      <div class="result-msg" id="res-msg"></div>
+      <div class="result-actions">
+        <button class="result-btn primary" onclick="retryQuiz()">↺ Réessayer</button>
+        <button class="result-btn outline" onclick="backToCats()">← Changer de catégorie</button>
+      </div>
+    </div>
+    <div class="review-section">
+      <div class="review-title">📋 Récapitulatif détaillé</div>
+      <div id="review-list"></div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  Aménagement Paysager & Embellissement des Espaces Publics · ICaV / UAC · Mai 2026
+</footer>
+</div>
+
+<script>
+const QUESTIONS = [
+  // ═══ CAT A : Introduction & Histoire (pages 3–5) ═══
+  {cat:"A",page:3,q:"Quelle définition l'aménagement paysager reçoit-il dans le document ?",opts:["Un art uniquement décoratif réservé aux jardins privés","Une discipline technique, artistique et scientifique consistant à la requalification sanitaire et esthétique d'un sol, en vue de lui adjoindre une plus-value répondant à des besoins sociaux","Une technique d'agriculture moderne","Un ensemble de règles d'urbanisme"],ans:1},
+  {cat:"A",page:3,q:"Jusqu'aux années 1920, comment les hommes manifestaient-ils leur amour de la nature ?",opts:["Par des fontaines et sculptures décoratives","En plantant arbres, arbustes, fleurs, en installant mangeoires, nichoirs, étangs à poissons et jardins de rocaille","Par des façades végétalisées modernes","Par des pelouses sportives"],ans:1},
+  {cat:"A",page:3,q:"Pourquoi les années 1930 ont-elles vu peu de progrès dans l'aménagement paysager occidental ?",opts:["Par manque de plantes disponibles","Par des réglementations très strictes","À cause de la Grande Dépression qui laissait peu d'argent pour des produits de luxe","Par manque d'espace urbain"],ans:2},
+  {cat:"A",page:3,q:"À quelle époque les jardins africains se limitaient-ils surtout aux plantes utilitaires (potagères, médicinales, spirituelles) ?",opts:["Années 1960","Années 1950","Années 1930 lors de la Grande Dépression","Années 1980"],ans:2},
+  {cat:"A",page:4,q:"Comment se nommaient les jardins potagers cultivés pendant la Seconde Guerre mondiale ?",opts:["Jardins de subsistance","Jardins familiaux","Jardins de la victoire","Jardins patriotiques"],ans:2},
+  {cat:"A",page:4,q:"Qu'est-ce qui a caractérisé l'aménagement paysager des années 1950 selon le document ?",opts:["Le retour aux plantes natives","Le modernisme avec des décorations en plastique (nains de jardin, flamants roses) et de haies en boîte","La conception écologique","L'essor de la technologie informatique"],ans:1},
+  {cat:"A",page:4,q:"Dans les années 1960, quel élément est devenu un symbole de richesse et de prospérité ?",opts:["Le jardin potager","Le jardin de rocaille","La pelouse parfaitement manucurée","La façade végétalisée"],ans:2},
+  {cat:"A",page:4,q:"Quel grand changement de mentalité a marqué les années 1970 en aménagement paysager ?",opts:["L'industrialisation massive des jardins","La naissance du désir de revenir à la nature avec intégration de plantes natives","La suppression totale des pelouses","L'utilisation exclusive de matériaux synthétiques"],ans:1},
+  {cat:"A",page:4,q:"Depuis les années 1980, quelle révolution a transformé la conception des aménagements paysagers ?",opts:["L'utilisation de drones","L'introduction et l'évolution de la technologie informatique remplaçant les dessins à la main","Le retour aux techniques ancestrales","La standardisation des plantes"],ans:1},
+  {cat:"A",page:5,q:"Que sont les phanérogames dans la classification botanique classique ?",opts:["Des plantes à organes reproducteurs cachés","Des organismes comme les algues et les champignons","Des plantes dont les organes de reproduction sont apparents, se reproduisant par fleurs et par graines","Des végétaux sans racines"],ans:2},
+  {cat:"A",page:5,q:"Que sont les cryptogames ?",opts:["Des plantes se reproduisant uniquement par graines","Des organismes végétaux à organes reproducteurs cachés ou peu apparents, ne produisant ni fleurs ni graines","Des plantes ligneuses à feuilles persistantes","Des arbres fruitiers tropicaux"],ans:1},
+  {cat:"A",page:5,q:"Qu'est-ce qui rend rigides les tiges des végétaux ligneux ?",opts:["La présence de cellulose uniquement","La présence de chlorophylle","La présence de lignine dans certains tissus secondaires, qui compose le bois","La sève brute abondante"],ans:2},
+  {cat:"A",page:5,q:"Quels sont les représentants des végétaux ligneux selon la classification morphologique ?",opts:["Les annuelles, vivaces et bulbeuses","Les arbres, arbustes et arbrisseaux","Les mousses, lichens et fougères","Les rhizomes, tubercules et bulbes"],ans:1},
+  {cat:"A",page:5,q:"Quelle est la différence principale entre végétaux ligneux et végétaux herbacés ?",opts:["Les ligneux sont toujours persistants, les herbacés toujours caducs","Les ligneux ont des tiges rigides contenant du bois (lignine), les herbacés n'en contiennent pas","Les ligneux sont uniquement des arbres, les herbacés uniquement des fleurs","Les herbacés vivent plus longtemps que les ligneux"],ans:1},
+  {cat:"A",page:3,q:"L'aménagement paysager est un moyen d'embellir un endroit et d'y faire régner quoi ?",opts:["Un sentiment de productivité agricole","Une sensation d'équilibre, d'harmonie et de bien-être","Un environnement strictement fonctionnel","Un espace réservé aux activités sportives"],ans:1},
+
+  // ═══ CAT B : Morphologie des plantes (pages 6–11) ═══
+  {cat:"B",page:6,q:"Qu'est-ce que le collet d'une plante ?",opts:["La partie terminale de la fleur","Le point de jonction de la partie souterraine et de la partie aérienne des plantes","Le nœud principal du tronc","Le point d'insertion des feuilles sur la tige"],ans:1},
+  {cat:"B",page:6,q:"Quelle est la durée de vie des plantes bisannuelles ?",opts:["Un an","Deux ans","Cinq ans","Plusieurs dizaines d'années"],ans:1},
+  {cat:"B",page:6,q:"Par quels moyens les arbustes grimpants s'accrochent-ils à leur support ? (plusieurs modes existent ; lequel est cité dans le document pour la vigne vierge ?)",opts:["Par des vrilles","Par des ventouses","Par des racines aériennes munies de crampons","Par des épines"],ans:1},
+  {cat:"B",page:7,q:"Quelles sont les quatre fonctions principales des racines selon le document ?",opts:["Photosynthèse, respiration, transpiration, reproduction","Fixation, nutrition, réserve, reproduction asexuée","Croissance, floraison, fructification, dissémination","Absorption, stockage, décomposition, émission"],ans:1},
+  {cat:"B",page:8,q:"Qu'est-ce qu'une racine pneumatophore ?",opts:["Une racine pivot centrale et verticale","Une racine horizontale proche de la surface","Une racine émergeant du sol humide ou de l'eau, permettant d'éviter l'asphyxie en fournissant du dioxygène","Une racine aérienne poussant à partir du tronc"],ans:2},
+  {cat:"B",page:8,q:"Qu'est-ce qu'un rhizome ?",opts:["Un type de fruit sec","Une racine pivotante profonde","Une tige souterraine dotée de racines et d'écailles, qui sont en réalité des feuilles atrophiées","Un tubercule comestible"],ans:2},
+  {cat:"B",page:9,q:"Quels sont les deux grands flux circulant dans les tiges ?",opts:["L'oxygène et le CO2","La sève brute (minéraux des racines vers les parties aériennes) et la sève élaborée (matières carbonées des parties aériennes vers les racines)","L'eau et les sucres uniquement","Les hormones de croissance et les enzymes"],ans:1},
+  {cat:"B",page:9,q:"Par où les plantes transpirent-elles ?",opts:["Par les racines","Par l'écorce des tiges","Par les stomates, trous situés dans l'épiderme inférieur des feuilles","Par les fleurs"],ans:2},
+  {cat:"B",page:9,q:"Quel est le rôle essentiel des feuilles par rapport à la sève ?",opts:["Uniquement absorber les minéraux","Être le lieu de la respiration, de la transpiration et le site de la photosynthèse, moteur essentiel de la circulation de la sève","Stocker les sucres produits","Produire les graines"],ans:1},
+  {cat:"B",page:9,q:"Quel est le rôle essentiel des fleurs ?",opts:["La photosynthèse","Le stockage de l'énergie","La reproduction sexuée","L'absorption de l'eau"],ans:2},
+  {cat:"B",page:9,q:"Selon leur position sur la tige, les feuilles peuvent être de quels types selon le document ?",opts:["Simples ou composées uniquement","Opposées, alternées, perfoliées ou verticillées","Caduques ou persistantes uniquement","Linéaires ou lobées"],ans:1},
+  {cat:"B",page:11,q:"Quels organes composent une fleur selon le document ?",opts:["Uniquement les pétales et les sépales","Les sépales (calice), les pétales (corolle), le pistil (ovaire, style, stigmate) et les étamines (filament, anthères)","Les racines, les tiges et les feuilles","Les fruits et les graines"],ans:1},
+  {cat:"B",page:11,q:"Quels sont les deux types de fruits charnus cités dans le document ?",opts:["Les gousses et les siliques","Les samares et les akènes","Les drupes (un seul noyau) et les baies (plusieurs pépins)","Les capsules et les cônes"],ans:2},
+  {cat:"B",page:6,q:"À partir de quelle hauteur les arbres se différencient-ils des arbustes morphologiquement ?",opts:["Ils ont toujours un tronc unique, contrairement aux arbustes qui ont plusieurs branches partant du collet","Ils vivent moins longtemps que les arbustes","Ils ne produisent pas de fleurs","Ils ont des racines traçantes uniquement"],ans:0},
+  {cat:"B",page:7,q:"Quelle est la durée de vie des plantes herbacées vivaces ?",opts:["Un an","Deux ans","Plusieurs années ou dizaines d'années, sans produire de bois","Indéterminée, elles sont immortelles"],ans:2},
+
+  // ═══ CAT C : Physiologie végétale & Sol (pages 12–18) ═══
+  {cat:"C",page:12,q:"Combien d'années dure généralement un massif de vivaces avant renouvellement selon la classification horticole ?",opts:["1 an","2 ans","5 ans","10 ans"],ans:2},
+  {cat:"C",page:12,q:"Les plantes bulbeuses font partie de quelle catégorie horticole et pourquoi ?",opts:["Des annuelles, car elles meurent après la première floraison","Des vivaces, car elles sont pérennes et non ligneuses","Des gymnospermes, car elles ont des graines nues","Des plantes d'orangerie, car elles craignent le gel"],ans:1},
+  {cat:"C",page:12,q:"Quelle formule chimique le document attribue-t-il au glucose produit par la photosynthèse ?",opts:["CO2","H2O","C6H12O6","C12H22O11"],ans:2},
+  {cat:"C",page:13,q:"Contrairement à la photosynthèse, quand la respiration des plantes a-t-elle lieu ?",opts:["Uniquement le jour","Uniquement la nuit","De jour comme de nuit","Uniquement en période de croissance"],ans:2},
+  {cat:"C",page:13,q:"Qu'est-ce que l'osmose chez les végétaux selon le document ?",opts:["La production de sucres grâce à la lumière","La propriété de l'eau à se diriger du milieu le moins concentré vers le plus concentré en sels, à travers une paroi perméable","La transpiration par les stomates","Le transport de la sève élaborée vers les racines"],ans:1},
+  {cat:"C",page:13,q:"Pourquoi les plantes n'ont-elles pas besoin de 'cœur' selon le document ?",opts:["Parce qu'elles n'ont pas besoin de circulation","Parce que les mécanismes d'osmose racinaire et de transpiration jouent le rôle de moteur","Parce que la sève circule par gravité","Parce que les racines pompent directement"],ans:1},
+  {cat:"C",page:14,q:"Qu'est-ce que le phototropisme ?",opts:["L'attirance des racines vers le bas (gravitropisme)","L'attirance des parties aériennes des plantes vers la lumière","L'attirance des racines vers le milieu le plus humide","L'orientation des fleurs vers le sol"],ans:1},
+  {cat:"C",page:14,q:"Qu'est-ce que les mycorhizes selon le document ?",opts:["Des bactéries parasites des plantes","Des insectes pollinisateurs","Des symbioses entre les champignons du sol et les racines des végétaux","Des virus affectant les feuilles"],ans:2},
+  {cat:"C",page:14,q:"Comment les mycorhizes bénéficient-ils à la plante ?",opts:["En augmentant la production de fleurs","En rendant la plante plus résistante à la sécheresse et plus vigoureuse, en étendant la capacité de captage des éléments","En produisant de l'oxygène supplémentaire","En accélérant la photosynthèse"],ans:1},
+  {cat:"C",page:15,q:"Quels sont les quatre composants principaux de la terre végétale selon le document ?",opts:["Eau, air, minéraux et matière organique","Sable, calcaire, tourbe et gravier","L'humus, l'argile, les limons et le sable","Azote, phosphore, potassium et calcium"],ans:2},
+  {cat:"C",page:15,q:"Quel est le taux de matières organiques d'une bonne terre végétale ?",opts:["Inférieur à 1%","Entre 1 et 6%","Entre 6 et 10%","Supérieur à 10%"],ans:1},
+  {cat:"C",page:15,q:"Une bonne terre végétale doit avoir quelle épaisseur selon le document ?",opts:["5 à 10 cm","20 à 50 cm","50 à 100 cm","Plus de 1 mètre"],ans:1},
+  {cat:"C",page:16,q:"Quel pH caractérise les sols acides pouvant accueillir les plantes acidophiles ?",opts:["Supérieur à 7,5","Entre 6,5 et 7,5","Inférieur à 6,5","Égal à 7 exactement"],ans:2},
+  {cat:"C",page:16,q:"Qu'est-ce que le complexe argilo-humique ?",opts:["Un type d'engrais chimique","Un mélange de sable et de gravier","Un complexe constitué de matière organique et d'argiles, lié électriquement aux cations, favorisant l'aération et la nutrition des végétaux","Un système de drainage artificiel"],ans:2},
+  {cat:"C",page:17,q:"La fertilité biologique du sol est caractérisée par quelles propriétés selon le document ?",opts:["Le pH et la granulométrie uniquement","L'activité et vitesse de dégradation de la matière organique, l'activité biologique, la teneur en matière organique, et le rapport carbone/azote (C/N)","La teneur en eau uniquement","La couleur et l'odeur du sol"],ans:1},
+
+  // ═══ CAT D : Écologie urbaine & Fonctions (pages 18–26) ═══
+  {cat:"D",page:18,q:"Qu'est-ce que la rusticité d'une plante ?",opts:["Sa capacité à produire beaucoup de fleurs","Sa vitesse de croissance annuelle","Les conditions climatiques minimales que peut supporter la plante, principalement exprimées par des fourchettes de températures","Sa résistance aux maladies fongiques"],ans:2},
+  {cat:"D",page:18,q:"Selon le document, une plante peut-elle s'acclimater à de nouvelles conditions ?",opts:["Oui, toutes les plantes s'acclimatent progressivement","Non, une plante ne s'acclimate pas — seuls les animaux le font","Oui, mais seulement les plantes tropicales","Oui, si on les arrose suffisamment"],ans:1},
+  {cat:"D",page:19,q:"Quelle est la formule de l'écosystème selon le document ?",opts:["Écosystème = sol + eau","Écosystème = flore + faune","Écosystème = biocénose + biotope","Écosystème = végétaux + minéraux"],ans:2},
+  {cat:"D",page:19,q:"Qu'est-ce que la biocénose ?",opts:["L'environnement physique d'un milieu","L'ensemble des êtres vivants qui peuplent un milieu donné","Le sol et ses caractéristiques","Le cycle de l'eau dans un écosystème"],ans:1},
+  {cat:"D",page:19,q:"Qu'est-ce que la niche écologique ?",opts:["L'habitat physique seul","Uniquement le régime alimentaire d'une espèce","Tout ce qui détermine la place de la population dans l'écosystème (habitat, régime alimentaire, activités, relations avec les autres espèces)","La superficie du territoire d'une espèce"],ans:2},
+  {cat:"D",page:20,q:"Qu'est-ce que l'écotone selon le document ?",opts:["Un type de plante de transition","L'interface entre deux milieux/écosystèmes présentant un fonctionnement écologique particulier","Un corridor linéaire entre deux parcs","Un type de prairie semi-naturelle"],ans:1},
+  {cat:"D",page:20,q:"Entre quelles hauteurs se situe la strate arbustive dans la classification des strates végétales ?",opts:["Jusqu'à 1,50 m","De 1 à 7 m","À partir de 7 m","Quelques millimètres seulement"],ans:1},
+  {cat:"D",page:20,q:"La biodiversité d'un espace se mesure à quoi selon le document ?",opts:["À la superficie totale des espaces verts","Au nombre d'individus et au nombre d'espèces différentes qui le peuplent","À la quantité d'eau disponible","À la hauteur des arbres présents"],ans:1},
+  {cat:"D",page:21,q:"La trame verte et bleue est constituée de quoi selon le document ?",opts:["Uniquement des parcs urbains","De réservoirs de biodiversité et de corridors qui les relient","Des routes et voies ferrées","Des cours d'eau uniquement"],ans:1},
+  {cat:"D",page:21,q:"Quels sont les trois types de corridors écologiques selon le document ?",opts:["Terrestres, aquatiques et aériens","Verts, bleus et gris","Linéaires (haies, chemins), discontinus (mares, bosquets) et paysagers (mosaïque de structures variées)","Primaires, secondaires et tertiaires"],ans:2},
+  {cat:"D",page:22,q:"Quelle capacité de séquestration du CO2 dépend de quels facteurs selon le document ?",opts:["Uniquement de l'espèce","De l'espèce, de la taille de la plante, de la densité du bois, de l'espérance de vie, du climat, de la lumière, de l'eau, des minéraux, de l'état de santé, de l'âge, de la tolérance aux insectes/maladies et du sol","Uniquement du sol","Uniquement du climat local"],ans:1},
+  {cat:"D",page:23,q:"Quelle quantité d'oxygène les forêts urbaines américaines produisent-elles par an selon Nowak et al. 2007 ?",opts:["10 millions de tonnes","45 millions de tonnes","67 millions de tonnes","100 millions de tonnes"],ans:2},
+  {cat:"D",page:23,q:"De combien les plantes peuvent-elles baisser la température ambiante selon le document ?",opts:["De 0,1 à 0,5°C","De 1 à 5°C","De 5 à 10°C","De 10 à 15°C"],ans:1},
+  {cat:"D",page:24,q:"De combien une ceinture de grands arbres de 30 mètres d'épaisseur réduit-elle le bruit ?",opts:["De 10 à 20%","De 25%","D'environ 50%, soit 6 à 10 décibels","De 90%"],ans:2},
+  {cat:"D",page:24,q:"Selon Bolund et Hunhammar (1999), les patients hospitalisés dont la chambre donne sur un parc récupèrent en temps réduit de combien par rapport à ceux face à un bâtiment ?",opts:["De 2%","De 5%","De 10%","De 25%"],ans:2},
+
+  // ═══ CAT E : Fonctions économiques & Gestion (pages 24–30) ═══
+  {cat:"E",page:25,q:"De combien les espaces verts accroissent-ils la valeur des propriétés selon le document ?",opts:["De 1 à 3%","D'environ 7 à 15% voire 25%","De 30 à 50%","De moins de 5%"],ans:1},
+  {cat:"E",page:25,q:"De combien la végétation (arbres d'ombrage, murs végétalisés, toits verts) permet-elle de réduire la consommation en air climatisé ?",opts:["De 5 à 10%","De 10 à 20%","De 25, 50 voire 70%","De 80 à 100%"],ans:2},
+  {cat:"E",page:25,q:"Quelle fonction économique les aménagements d'espaces verts remplissent-ils en matière d'emploi selon le document ?",opts:["Ils suppriment des emplois agricoles","Ils génèrent de nombreux emplois locaux (arboriculteurs, horticulteurs, jardiniers, techniciens paysagistes, etc.)","Ils n'ont pas d'impact sur l'emploi local","Ils créent uniquement des emplois indirects"],ans:1},
+  {cat:"E",page:26,q:"Quelle est la fonction esthétique des végétaux comme écran biologique selon le document ?",opts:["Aider à définir et séparer les grands espaces extérieurs, assurer le caractère privé de certains espaces","Produire des fruits comestibles","Filtrer l'eau de pluie","Augmenter uniquement la biodiversité"],ans:0},
+  {cat:"E",page:26,q:"Qu'est-ce que la gestion différenciée ou raisonnée des espaces paysagers ?",opts:["Un entretien uniforme identique pour tous les espaces","Un entretien adapté des espaces verts selon leurs caractéristiques et leurs usages, tenant compte de la protection des écosystèmes, des risques sanitaires et du bien-être animal","Une gestion sans aucune intervention humaine","Une gestion uniquement basée sur l'utilisation de pesticides"],ans:1},
+  {cat:"E",page:26,q:"Qu'est-ce que le 'zéro phyto' dans la gestion raisonnée ?",opts:["L'utilisation maximale d'engrais chimiques","L'arrosage automatique zéro","L'abandon de l'utilisation des produits phytosanitaires, pesticides ou produits phytopharmaceutiques","Une taille à zéro des végétaux"],ans:2},
+  {cat:"E",page:27,q:"Quel est le type d'espace n°1 dans la classification par type de site selon l'AITF ?",opts:["Accompagnement de voies","Parcs et squares : lieux de séjour à caractère horticole, avec ou sans clôture","Sports","Espaces naturels aménagés"],ans:1},
+  {cat:"E",page:28,q:"Comment les espaces horticoles sont-ils définis dans la classification par types d'aménagements ?",opts:["Des espaces à entretien extensif sans engrais","Des espaces de prestige dont l'aspect doit être le plus soigné possible","Des espaces naturels laissés en état","Des espaces de transition à mi-chemin"],ans:1},
+  {cat:"E",page:29,q:"La définition des besoins pour un projet d'aménagement paysager est liée principalement à quoi ?",opts:["Uniquement au budget disponible","Aux usages potentiels, aux populations bénéficiaires, aux périodes de fréquentation et aux besoins en sécurité","Uniquement au type de sol disponible","Au style architectural des bâtiments voisins"],ans:1},
+  {cat:"E",page:30,q:"Un diagnostic pédologique a pour objectif entre autres de faire quoi ?",opts:["Uniquement mesurer le pH du sol","Juger si le sol est favorable au développement racinaire, améliorer la gestion de la terre végétale, adapter la palette végétale et éviter des échecs de plantation","Déterminer uniquement la quantité d'eau à apporter","Choisir les espèces d'arbres à planter sans analyse"],ans:1},
+  {cat:"E",page:23,q:"La vue des arbres et des plantes a quel effet sur les citadins selon le document ?",opts:["Aucun effet prouvé","Augmente le stress et l'anxiété","Réduit la pression artérielle, les conflits et violences familiaux, améliore l'attention et l'humeur","Diminue la productivité au travail"],ans:2},
+  {cat:"E",page:24,q:"Les citadins ayant accès à un espace vert à l'abri du bruit présentent combien de moins d'incidence de fatigue et d'épuisement ?",opts:["5%","10%","19%","30%"],ans:2},
+  {cat:"E",page:25,q:"Selon le document, quel est l'impact d'un environnement de travail végétalisé ?",opts:["Une diminution de la productivité","Une meilleure productivité, une diminution de l'absentéisme et de meilleures relations de travail","Aucun impact démontré","Une augmentation du stress"],ans:1},
+  {cat:"E",page:26,q:"Comment les végétaux contribuent-ils à la valorisation esthétique du paysage ?",opts:["En masquant les bâtiments","En rompant la monotonie et la rigidité des structures, améliorant l'esthétique, créant changements de texture et contrastes de couleur et de forme par rapport aux bâtiments","En unifiant les couleurs de l'espace public","En remplaçant le mobilier urbain"],ans:1},
+  {cat:"E",page:22,q:"Selon Konijnendijk (2005), quelle est la fonction des espaces verts vis-à-vis de la biodiversité ?",opts:["Ils nuisent à la biodiversité en milieu urbain","Ils représentent des refuges pour de nombreuses espèces végétales et animales","Ils n'ont aucun rôle dans la préservation des espèces","Ils remplacent les espaces naturels ruraux"],ans:1},
+
+  // ═══ CAT F : Conception paysagère & Technique (pages 30–56) ═══
+  {cat:"F",page:32,q:"Pour le choix de l'essence d'arbre, quel est le premier critère de réussite d'une plantation selon le document ?",opts:["Le coût d'achat de l'arbre","La couleur des fleurs","L'adéquation entre l'implantation de l'arbre et le choix de l'essence","La taille de l'arbre à la vente"],ans:2},
+  {cat:"F",page:32,q:"Quelles sont les trois formes d'implantation des arbres en ville selon le document ?",opts:["Individuel, collectif, mixte","Planté, semé ou marcotté","En alignement, en isolé ou en bosquet","En massif, en haie ou en pelouse"],ans:2},
+  {cat:"F",page:34,q:"Quelle est la distance minimale entre les arbres et les réseaux souterrains selon le document ?",opts:["0,5 m","1 m","2 m minimum","5 m"],ans:2},
+  {cat:"F",page:35,q:"Quelle est la surface minimale recommandée pour un espace engazonné afin de faciliter la gestion ?",opts:["10 m²","50 m²","100 m²","500 m²"],ans:2},
+  {cat:"F",page:36,q:"Quelle est la différence fondamentale entre un amendement et un engrais ?",opts:["Ils sont identiques","Un amendement améliore les propriétés physiques/chimiques/biologiques du sol, tandis qu'un engrais est un aliment de la plante","Un amendement est toujours chimique","Un engrais améliore uniquement la structure du sol"],ans:1},
+  {cat:"F",page:37,q:"Quelle est la définition du paillage selon le document ?",opts:["Une technique de taille des arbustes en topiaire","Une technique consistant à recouvrir le sol d'une couche de matériau protecteur pour diminuer les intrants et limiter les opérations de désherbage","Un type d'arrosage automatique souterrain","Une méthode de plantation de massifs arbustifs"],ans:1},
+  {cat:"F",page:37,q:"Quels sont les bénéfices généraux du paillage sur l'eau selon le document ?",opts:["Il augmente l'évaporation","Il économise l'eau par réduction de l'évaporation et du ruissellement","Il remplace l'arrosage automatique","Il provoque une meilleure infiltration uniquement"],ans:1},
+  {cat:"F",page:41,q:"La quantité d'eau douce prélevée au milieu naturel en un siècle a été multipliée par combien selon le document ?",opts:["Par deux","Par trois","Par quatre","Par six"],ans:3},
+  {cat:"F",page:41,q:"L'irrigation représente quelle proportion des prélèvements en eau douce dans le monde ?",opts:["Un tiers","La moitié","Deux tiers","Les trois quarts"],ans:2},
+  {cat:"F",page:44,q:"L'arrosage par aspersion est surtout utilisé pour quoi selon le document ?",opts:["L'arrosage des massifs arbustifs","L'arrosage des surfaces engazonnées","L'arrosage des arbres isolés","L'arrosage des façades végétalisées"],ans:1},
+  {cat:"F",page:28,q:"Selon le document, les tailles des massifs arbustifs correspondent à quel pourcentage du temps d'entretien des massifs ?",opts:["20%","40%","60%","80%"],ans:1},
+  {cat:"F",page:31,q:"Pour quelle raison les grilles d'arbre sont-elles réservées à certains sites seulement ?",opts:["Elles sont trop légères","En raison du coût d'achat important et des difficultés pour les entretiens ultérieurs, elles sont réservées aux sites où le pied de l'arbre est utilisé comme zone de passage piéton","Elles sont interdites en zone urbaine","Elles nuisent à la croissance des arbres"],ans:1},
+  {cat:"F",page:43,q:"Après combien d'années suivant la plantation un arrosage automatique n'est-il plus aussi indispensable selon le document ?",opts:["1 an","2 ans","5 ans","10 ans"],ans:1},
+  {cat:"F",page:36,q:"Un amendement calcique et/ou magnésien permet de corriger quoi dans le sol ?",opts:["Un excès d'alcalinité","Un excès d'acidité en élevant le pH, d'améliorer la structure et d'augmenter la capacité d'échange en cation","Un déficit en eau","Un excès de sable"],ans:1},
+  {cat:"F",page:33,q:"Quels sont les avantages d'un gazon arrosé selon le document ?",opts:["Il nécessite moins de tontes et de fertilisations","Il rend les pelouses plus tolérantes au piétinement et reste vert toute l'année","Il développe un enracinement plus profond","Il consomme moins d'eau qu'un gazon non arrosé"],ans:1},
+];
+
+const CATEGORIES = [
+  {id:"A", name:"Introduction & Histoire", range:"Pages 3–5", icon:"📜", count:15},
+  {id:"B", name:"Morphologie des plantes", range:"Pages 6–11", icon:"🌱", count:15},
+  {id:"C", name:"Physiologie végétale & Sol", range:"Pages 12–18", icon:"🔬", count:15},
+  {id:"D", name:"Écologie urbaine", range:"Pages 18–26", icon:"🌍", count:15},
+  {id:"E", name:"Fonctions des espaces paysagers", range:"Pages 22–30", icon:"🏙️", count:15},
+  {id:"F", name:"Conception & Technique paysagère", range:"Pages 30–56", icon:"✏️", count:15},
+];
+
+let selCat = null, curQuestions = [], idx = 0, score = 0, answered = false, userAnswers = [];
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+function initCats() {
+  const grid = document.getElementById('cats-grid');
+  grid.innerHTML = CATEGORIES.map((c, i) => `
+    <div class="cat-card" id="cat-card-${c.id}" onclick="selectCat('${c.id}')">
+      <div class="cat-num">${String(i+1).padStart(2,'0')}</div>
+      <div class="cat-icon-wrap">${c.icon}</div>
+      <div class="cat-name">${c.name}</div>
+      <div class="cat-range">${c.range}</div>
+      <div class="cat-count">20 questions · 68 pages</div>
+    </div>`).join('');
+}
+
+function selectCat(id) {
+  selCat = id;
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('cat-card-' + id).classList.add('selected');
+  const btn = document.getElementById('start-btn');
+  btn.disabled = false;
+  const cat = CATEGORIES.find(c => c.id === id);
+  btn.textContent = `Démarrer "${cat.name}" →`;
+}
+
+document.getElementById('start-btn').onclick = startQuiz;
+
+function startQuiz() {
+  if (!selCat) return;
+  const pool = QUESTIONS.filter(q => q.cat === selCat);
+  curQuestions = shuffle(pool).slice(0, 20);
+  idx = 0; score = 0; userAnswers = [];
+  document.getElementById('screen-cats').style.display = 'none';
+  document.getElementById('screen-result').style.display = 'none';
+  const qz = document.getElementById('screen-quiz');
+  qz.style.display = 'block';
+  const cat = CATEGORIES.find(c => c.id === selCat);
+  document.getElementById('quiz-cat-label').textContent = cat.icon + ' ' + cat.name;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+  const q = curQuestions[idx];
+  const total = curQuestions.length;
+  const pct = Math.round((idx / total) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = (idx + 1) + ' / ' + total;
+  document.getElementById('q-number').textContent = 'Question ' + (idx + 1);
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('quiz-score-badge').textContent = 'Score : ' + score + '/' + idx;
+  const optList = document.getElementById('options-list');
+  optList.innerHTML = q.opts.map((o, i) => `
+    <button class="opt-btn" onclick="pickAnswer(${i})">
+      <span class="opt-letter">${String.fromCharCode(65+i)}</span>
+      <span>${o}</span>
+    </button>`).join('');
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box';
+  fb.innerHTML = '';
+  document.getElementById('next-btn').style.display = 'none';
+  document.getElementById('finish-btn').style.display = 'none';
+}
+
+function pickAnswer(i) {
+  if (answered) return;
+  answered = true;
+  const q = curQuestions[idx];
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach(b => b.disabled = true);
+  const correct = i === q.ans;
+  btns[q.ans].classList.add('correct');
+  if (!correct) btns[i].classList.add('wrong');
+  if (correct) score++;
+  userAnswers.push({ q: q.q, chosen: q.opts[i], correct: q.opts[q.ans], ok: correct, page: q.page });
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box show ' + (correct ? 'ok' : 'ko');
+  fb.innerHTML = `
+    <strong>${correct ? '✓ Bonne réponse !' : '✗ Mauvaise réponse'}</strong>
+    ${!correct ? '<br>La bonne réponse était : <em>' + q.opts[q.ans] + '</em>' : ''}
+    <div class="page-ref">📄 Référence : Page ${q.page} du cours</div>`;
+  document.getElementById('quiz-score-badge').textContent = 'Score : ' + score + '/' + (idx + 1);
+  if (idx < curQuestions.length - 1) {
+    document.getElementById('next-btn').style.display = 'block';
+  } else {
+    document.getElementById('finish-btn').style.display = 'block';
+  }
+}
+
+function nextQuestion() { idx++; renderQuestion(); }
+
+function showResults() {
+  document.getElementById('screen-quiz').style.display = 'none';
+  const ra = document.getElementById('screen-result');
+  ra.style.display = 'block';
+  ra.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const total = curQuestions.length;
+  const pct = Math.round((score / total) * 100);
+  document.getElementById('res-num').textContent = score;
+  document.getElementById('res-denom').textContent = '/ ' + total;
+  document.getElementById('res-pct').textContent = pct + '% de réussite';
+  let msg;
+  if (pct >= 85) msg = '🌿 Excellent ! Vous maîtrisez parfaitement ce chapitre.';
+  else if (pct >= 70) msg = '🌱 Très bien ! Quelques points à revoir pour être parfait.';
+  else if (pct >= 50) msg = '📖 Correct. Relisez les pages indiquées pour progresser.';
+  else msg = '💪 Courage ! Révisez attentivement le cours et retentez.';
+  document.getElementById('res-msg').textContent = msg;
+  const rl = document.getElementById('review-list');
+  rl.innerHTML = userAnswers.map((a, i) => `
+    <div class="review-item ${a.ok ? 'ok' : 'ko'}">
+      <div class="review-q">${i+1}. ${a.q}</div>
+      <div class="review-ans">${a.ok ? '✓' : '✗'} Votre réponse : ${a.chosen}</div>
+      ${!a.ok ? `<div class="review-ans review-correct">✓ Bonne réponse : ${a.correct}</div>` : ''}
+      <div class="review-page">📄 Page ${a.page}</div>
+    </div>`).join('');
+}
+
+function retryQuiz() {
+  document.getElementById('screen-result').style.display = 'none';
+  startQuiz();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function backToCats() {
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-cats').style.display = 'block';
+  selCat = null;
+  document.querySelectorAll('.cat-card').forEach(c => c.classList.remove('selected'));
+  const btn = document.getElementById('start-btn');
+  btn.disabled = true;
+  btn.textContent = 'Choisissez une catégorie pour commencer';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+initCats();
+</script>
+</body>
+</html>
